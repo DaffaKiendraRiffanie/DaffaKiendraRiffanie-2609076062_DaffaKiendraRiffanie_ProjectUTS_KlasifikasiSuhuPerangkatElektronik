@@ -1,0 +1,1 @@
+# DaffaKiendraRiffanie-2609076062_DaffaKiendraRiffanie_ProjectUTS_KlasifikasiSuhuPerangkatElektronik
