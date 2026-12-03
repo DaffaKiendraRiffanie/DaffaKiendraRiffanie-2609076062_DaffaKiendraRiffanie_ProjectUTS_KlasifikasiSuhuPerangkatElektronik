@@ -20,8 +20,6 @@ Dari kebutuhan itu dibuat program Klasifikasi Suhu Perangkat Elektronik. Program
 
 ALGORITMA
 
-Ini versi yang lebih ringkas, 33 langkah, dengan semua fitur tetap ada.
-
 ## Algoritma Klasifikasi Suhu Perangkat
 
 1. Mulai.
