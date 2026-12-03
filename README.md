@@ -18,8 +18,6 @@ Masalahnya, banyak pengguna tidak tahu apakah suhu perangkatnya masih aman. Angk
 
 Dari kebutuhan itu dibuat program Klasifikasi Suhu Perangkat Elektronik. Program ini menggolongkan suhu ke dalam empat kategori, yaitu Dingin, Normal, Waspada, dan Kritis, lalu menampilkan saran yang sesuai. Program ini juga menyimpan riwayat pembacaan dan membuat laporan statistik. Studi kasus ini sekaligus menjadi latihan penerapan konsep dasar pemrograman, yaitu percabangan, perulangan, validasi input, penyimpanan data dalam daftar, dan pemisahan program ke dalam beberapa fungsi.
 
-ALGORITMA
-
 ## Algoritma Klasifikasi Suhu Perangkat
 
 1. Mulai.
