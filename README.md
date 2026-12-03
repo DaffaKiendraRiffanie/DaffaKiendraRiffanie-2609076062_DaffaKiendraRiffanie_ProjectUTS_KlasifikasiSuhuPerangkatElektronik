@@ -1,228 +1,63 @@
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Scanner;
+PROJECT UTS PERORANGAN — MATA KULIAH ALGORITMA PEMROGRAMAN
+==========================================================
+Project pengganti uts membuat program Klasifikasi Suhu Perangkat Elektronik, Nama : Daffa Kiendra Riffanie, NIM : 2609076062
 
-/**
- * Program Klasifikasi Kondisi Perangkat Elektronik Berdasarkan Suhu.
- * Fitur: input satu/banyak data, 4 kategori, rata-rata, jumlah per kategori,
- *        validasi input, riwayat, filter kategori, laporan statistik.
- */
-public class KlasifikasiSuhuPerangkat {
+Studi Kasus
 
-    // ===================== KONSTANTA =====================
-    static final double BATAS_NORMAL  = 20;   // di bawah ini  -> Dingin
-    static final double BATAS_WASPADA = 60;   // mulai di sini -> Waspada
-    static final double BATAS_KRITIS  = 80;   // mulai di sini -> Kritis
-    static final double SUHU_MIN = -50, SUHU_MAX = 150;   // rentang input valid
+Program Klasifikasi Suhu Perangkat Elektronik adalah aplikasi berbasis teks (konsol) yang ditulis dengan bahasa Java. Tugasnya menilai kondisi suatu perangkat elektronik, seperti laptop, prosesor, atau adaptor, dari suhu kerjanya. Pengguna memasukkan nama perangkat dan suhunya dalam derajat Celsius. Program lalu menggolongkan kondisinya ke dalam empat kategori. Suhu di bawah 20 derajat masuk kategori Dingin, mulai 20 sampai di bawah 60 derajat Normal, mulai 60 sampai di bawah 80 derajat Waspada, dan 80 derajat ke atas Kritis. Setiap kategori punya saran, misalnya memeriksa lingkungan perangkat, membersihkan ventilasi, atau mematikan perangkat segera. Dalam studi kasus ini, program berfungsi sebagai alat bantu sederhana untuk memantau risiko panas berlebih sebelum perangkat rusak.
 
-    // ===================== ENUM KATEGORI =====================
-    // Label dan saran disimpan bersama kategori agar tidak perlu if-else berulang.
-    enum Kategori {
-        DINGIN ("Dingin",  "Suhu terlalu rendah, periksa lingkungan sekitar perangkat."),
-        NORMAL ("Normal",  "Perangkat bekerja dengan baik."),
-        WASPADA("Waspada", "Suhu mulai tinggi, bersihkan ventilasi atau kurangi beban kerja."),
-        KRITIS ("Kritis",  "Matikan perangkat segera untuk mencegah kerusakan!");
+Program dijalankan lewat menu bernomor 0 sampai 6 yang terus berulang sampai pengguna memilih keluar. Menu pertama menerima satu data suhu, dan menu kedua menerima beberapa data sekaligus, maksimal 50 data sekali input. Menu ketiga menampilkan seluruh riwayat dalam bentuk tabel. Menu kelima menyaring riwayat berdasarkan kategori tertentu. Menu keempat membuat laporan statistik berisi jumlah data, suhu rata-rata, suhu tertinggi dan terendah beserta nama perangkatnya, jumlah dan persentase tiap kategori, kategori dominan, status keseluruhan dari rata-rata, serta peringatan jika ada data Kritis. Menu keenam menghapus semua data. Di balik tampilan itu, program memakai daftar (`ArrayList`) untuk menyimpan riwayat, tipe `enum` untuk menyimpan kategori beserta label dan sarannya, dan validasi input yang menolak angka di luar rentang -50 sampai 150 derajat. Input suhu juga boleh memakai koma desimal.
 
-        final String label, saran;
+Program ini punya beberapa kekurangan. Datanya hanya disimpan di memori, jadi semua riwayat hilang begitu program ditutup. Suhu juga harus diketik manual dan tidak dibaca langsung dari sensor perangkat. Batas klasifikasi dipukul rata untuk semua jenis perangkat, padahal suhu aman prosesor, baterai, dan adaptor berbeda-beda. Status keseluruhan diambil dari rata-rata, sehingga satu data Kritis bisa tertutup oleh banyak data Normal, walaupun peringatan terpisah tetap muncul. Program juga belum bisa mengubah atau menghapus satu data tertentu, hanya menghapus semuanya sekaligus. Selain itu, riwayat tidak mencatat waktu pengukuran dan belum bisa diekspor ke file. Tampilannya masih konsol tanpa grafik, sehingga kurang nyaman untuk memantau tren suhu dari waktu ke waktu.
 
-        Kategori(String label, String saran) {
-            this.label = label;
-            this.saran = saran;
-        }
+Latar Belakang
 
-        // Menentukan kategori dari suhu (inti klasifikasi)
-        static Kategori dari(double suhu) {
-            if (suhu < BATAS_NORMAL)  return DINGIN;
-            if (suhu < BATAS_WASPADA) return NORMAL;
-            if (suhu < BATAS_KRITIS)  return WASPADA;
-            return KRITIS;
-        }
-    }
+Perangkat elektronik seperti laptop, ponsel, dan komputer kini dipakai hampir setiap hari untuk belajar, bekerja, maupun hiburan. Saat bekerja, komponen di dalamnya, terutama prosesor, kartu grafis, dan baterai, menghasilkan panas. Jika panas itu tidak dibuang dengan baik, suhu perangkat terus naik. Akibatnya kinerja turun, komponen lebih cepat aus, dan dalam kondisi terburuk perangkat bisa rusak permanen. Penyebab kenaikan suhu bermacam-macam, misalnya ventilasi yang tertutup debu, beban kerja yang terlalu berat, atau lingkungan yang terlalu panas.
 
-    // ===================== DATA PEMBACAAN =====================
-    static class Pembacaan {
-        final String perangkat;
-        final double suhu;
-        final Kategori kategori;
+Masalahnya, banyak pengguna tidak tahu apakah suhu perangkatnya masih aman. Angka suhu memang bisa dilihat, tetapi tidak semua orang paham angka itu normal atau sudah berbahaya. Akibatnya perawatan sering baru dilakukan setelah perangkat bermasalah, bukan sebelumnya. Karena itu dibutuhkan cara sederhana untuk mengubah angka suhu menjadi kategori yang mudah dipahami, lengkap dengan saran tindakan. Pencatatan beberapa pembacaan sekaligus juga membantu untuk melihat kondisi perangkat secara keseluruhan.
 
-        Pembacaan(String perangkat, double suhu) {
-            this.perangkat = perangkat;
-            this.suhu = suhu;
-            this.kategori = Kategori.dari(suhu);   // kategori dihitung sekali saat dibuat
-        }
-    }
+Dari kebutuhan itu dibuat program Klasifikasi Suhu Perangkat Elektronik. Program ini menggolongkan suhu ke dalam empat kategori, yaitu Dingin, Normal, Waspada, dan Kritis, lalu menampilkan saran yang sesuai. Program ini juga menyimpan riwayat pembacaan dan membuat laporan statistik. Studi kasus ini sekaligus menjadi latihan penerapan konsep dasar pemrograman, yaitu percabangan, perulangan, validasi input, penyimpanan data dalam daftar, dan pemisahan program ke dalam beberapa fungsi.
 
-    static final List<Pembacaan> riwayat = new ArrayList<>();
-    static final Scanner input = new Scanner(System.in);
+ALGORITMA
 
-    // ===================== MAIN =====================
-    public static void main(String[] args) {
-        int pilihan;
-        do {
-            tampilMenu();
-            pilihan = bacaInt("Pilih menu (0-6): ", 0, 6);
-            System.out.println();
-            switch (pilihan) {
-                case 1 -> tambahData();
-                case 2 -> tambahBanyak();
-                case 3 -> tampilRiwayat(null);
-                case 4 -> tampilLaporan();
-                case 5 -> filterKategori();
-                case 6 -> hapusData();
-                default -> System.out.println("Terima kasih, program selesai.");
-            }
-        } while (pilihan != 0);
-    }
+Ini versi yang lebih ringkas, 33 langkah, dengan semua fitur tetap ada.
 
-    static void tampilMenu() {
-        System.out.println("\n========= KLASIFIKASI SUHU PERANGKAT ELEKTRONIK =========");
-        System.out.println(" 1. Input satu data suhu");
-        System.out.println(" 2. Input beberapa data suhu");
-        System.out.println(" 3. Tampilkan semua riwayat");
-        System.out.println(" 4. Laporan statistik (rata-rata & jumlah per kategori)");
-        System.out.println(" 5. Filter riwayat berdasarkan kategori");
-        System.out.println(" 6. Hapus semua data");
-        System.out.println(" 0. Keluar");
-        System.out.println("=========================================================");
-    }
+## Algoritma Klasifikasi Suhu Perangkat
 
-    // ===================== INPUT DATA =====================
-    static void tambahData() {
-        System.out.print("Nama perangkat : ");
-        String nama = input.nextLine().trim();
-        if (nama.isEmpty()) nama = "Perangkat-" + (riwayat.size() + 1);
+1. Mulai.
+2. Tetapkan konstanta: BATAS_NORMAL = 20, BATAS_WASPADA = 60, BATAS_KRITIS = 80, SUHU_MIN = -50, SUHU_MAX = 150.
+3. Siapkan daftar riwayat yang masih kosong. Tiap data berisi nama perangkat, suhu, dan kategori.
+4. Tampilkan menu satu kali: 1 Input satu data, 2 Input beberapa data, 3 Tampilkan riwayat, 4 Laporan statistik, 5 Filter kategori, 6 Hapus semua data, 0 Keluar.
+5. Tampilkan "Pilih menu (0-6, Enter = tampilkan menu)" dan baca input. Jika kosong, tampilkan menu lagi lalu ulangi langkah 5. Jika bukan angka bulat 0-6, tampilkan "Input tidak valid" lalu ulangi langkah 5. Jika valid, simpan sebagai pilihan.
+6. Cabang berdasarkan pilihan: 1 ke langkah 7, 2 ke langkah 13, 3 ke langkah 16, 4 ke langkah 22, 5 ke langkah 29, 6 ke langkah 30, 0 ke langkah 31.
+7. Baca nama perangkat. Jika kosong, isi dengan "Perangkat-" ditambah (jumlah riwayat + 1).
+8. Baca suhu dan ganti koma dengan titik. Jika bukan angka atau di luar -50 sampai 150, tampilkan "Suhu tidak valid, masukkan angka -50 sampai 150" lalu ulangi langkah 8.
+9. Tentukan kategori: jika suhu < 20 maka DINGIN. Jika tidak, jika suhu < 60 maka NORMAL. Jika tidak, jika suhu < 80 maka WASPADA. Jika tidak, maka KRITIS.
+10. Tambahkan (nama, suhu, kategori) ke riwayat.
+11. Tampilkan nama, suhu, kategori dalam huruf besar, dan saran kategori tersebut.
+12. Jika langkah 7-11 dipanggil dari menu 2, lanjut ke langkah 15. Jika tidak, lompat ke langkah 32.
+13. Baca jumlah data n. Ulangi sampai n adalah bilangan bulat 1-50, dan tampilkan pesan tidak valid jika salah. Set i = 1.
+14. Tampilkan "Data ke-i dari n", lalu kembali ke langkah 7.
+15. Tambah i = i + 1. Jika i ≤ n, kembali ke langkah 14. Jika tidak, tampilkan "n data berhasil diproses" lalu lompat ke langkah 32.
+16. Jika riwayat kosong, tampilkan "Belum ada data" lalu lompat ke langkah 32.
+17. Cetak header tabel (No, Perangkat, Suhu, Kategori) dan garis pemisah. Set tampil = 0 dan i = 1.
+18. Ambil data ke-i. Jika filter aktif dan kategori data tidak sama dengan filter, lompat ke langkah 20.
+19. Cetak nomor i, perangkat, suhu, dan kategori. Tambah tampil = tampil + 1.
+20. Tambah i = i + 1. Jika i ≤ jumlah riwayat, kembali ke langkah 18.
+21. Cetak garis dan "Jumlah data ditampilkan: tampil", matikan filter, lalu lompat ke langkah 32.
+22. Jika riwayat kosong, tampilkan "Belum ada data untuk dilaporkan" lalu lompat ke langkah 32.
+23. Set total = 0, tertinggi dan terendah = data pertama, dan penghitung tiap kategori = 0.
+24. Untuk setiap data p di riwayat: tambahkan suhu p ke total. Jika suhu p > suhu tertinggi, maka tertinggi = p. Jika suhu p < suhu terendah, maka terendah = p. Tambah penghitung kategori p sebanyak 1.
+25. Hitung n = jumlah data dan rata = total / n. Tampilkan jumlah data, rata-rata, serta suhu tertinggi dan terendah beserta nama perangkatnya.
+26. Set dominan = DINGIN. Untuk setiap kategori k, hitung persen = 100 × jumlah[k] / n. Tampilkan label, jumlah, persen, dan "#" sebanyak persen / 5. Jika jumlah[k] > jumlah[dominan], maka dominan = k.
+27. Tentukan status dari nilai rata dengan aturan langkah 9. Tampilkan kategori dominan, status keseluruhan, dan saran status.
+28. Jika jumlah KRITIS > 0, tampilkan peringatan beserta jumlah data kritis. Lalu lompat ke langkah 32.
+29. Tampilkan daftar 1 Dingin, 2 Normal, 3 Waspada, 4 Kritis. Baca pilihan sampai bilangan bulat 1-4, aktifkan filter ke kategori tersebut, lalu lompat ke langkah 16.
+30. Simpan jumlah = banyak data di riwayat, kosongkan riwayat, tampilkan "jumlah data berhasil dihapus", lalu lompat ke langkah 32.
+31. Tampilkan "Terima kasih, program selesai." lalu lompat ke langkah 33.
+32. Jika pilihan ≠ 0, kembali ke langkah 5.
+33. Selesai.
 
-        double suhu = bacaSuhu("Suhu (C)       : ");
-        Pembacaan p = new Pembacaan(nama, suhu);
-        riwayat.add(p);
+FLOWCHART
+<img width="2569" height="2622" alt="FLOWCHART_UTS drawio" src="https://github.com/user-attachments/assets/313da44e-67a5-47b5-a9cf-784a6dee6733" />
 
-        System.out.printf("  -> %s: %.1f C = %s | %s%n",
-                p.perangkat, p.suhu, p.kategori.label.toUpperCase(), p.kategori.saran);
-    }
-
-    static void tambahBanyak() {
-        int n = bacaInt("Jumlah data yang akan diinput (1-50): ", 1, 50);
-        for (int i = 1; i <= n; i++) {
-            System.out.printf("%n--- Data ke-%d dari %d ---%n", i, n);
-            tambahData();
-        }
-        System.out.println("\n" + n + " data berhasil diproses.");
-    }
-
-    // Membaca bilangan bulat dengan validasi rentang
-    static int bacaInt(String pesan, int min, int max) {
-        while (true) {
-            System.out.print(pesan);
-            try {
-                int n = Integer.parseInt(input.nextLine().trim());
-                if (n >= min && n <= max) return n;
-            } catch (NumberFormatException e) {
-                // jatuh ke pesan error di bawah
-            }
-            System.out.printf("  Input tidak valid, masukkan angka %d-%d.%n", min, max);
-        }
-    }
-
-    // Membaca suhu (boleh memakai koma desimal) dengan validasi rentang
-    static double bacaSuhu(String pesan) {
-        while (true) {
-            System.out.print(pesan);
-            try {
-                double s = Double.parseDouble(input.nextLine().trim().replace(',', '.'));
-                if (s >= SUHU_MIN && s <= SUHU_MAX) return s;
-            } catch (NumberFormatException e) {
-                // jatuh ke pesan error di bawah
-            }
-            System.out.printf("  Suhu tidak valid, masukkan angka %.0f sampai %.0f.%n",
-                    SUHU_MIN, SUHU_MAX);
-        }
-    }
-
-    // ===================== TAMPILAN RIWAYAT =====================
-    // filter == null -> tampilkan semua; selain itu hanya kategori tertentu
-    static void tampilRiwayat(Kategori filter) {
-        if (riwayat.isEmpty()) {
-            System.out.println("Belum ada data.");
-            return;
-        }
-        System.out.printf("%-4s %-20s %10s  %-8s%n", "No", "Perangkat", "Suhu (C)", "Kategori");
-        System.out.println("-".repeat(46));
-
-        int tampil = 0;
-        for (int i = 0; i < riwayat.size(); i++) {
-            Pembacaan p = riwayat.get(i);
-            if (filter != null && p.kategori != filter) continue;
-            System.out.printf("%-4d %-20s %10.1f  %-8s%n",
-                    i + 1, p.perangkat, p.suhu, p.kategori.label);
-            tampil++;
-        }
-        System.out.println("-".repeat(46));
-        System.out.println("Jumlah data ditampilkan: " + tampil);
-    }
-
-    static void filterKategori() {
-        Kategori[] semua = Kategori.values();
-        for (Kategori k : semua) {
-            System.out.printf(" %d. %s%n", k.ordinal() + 1, k.label);
-        }
-        int pilih = bacaInt("Pilih kategori (1-" + semua.length + "): ", 1, semua.length);
-        System.out.println();
-        tampilRiwayat(semua[pilih - 1]);
-    }
-
-    // ===================== LAPORAN STATISTIK =====================
-    static void tampilLaporan() {
-        if (riwayat.isEmpty()) {
-            System.out.println("Belum ada data untuk dilaporkan.");
-            return;
-        }
-
-        // Satu kali perulangan menghitung semua statistik sekaligus
-        double total = 0;
-        Pembacaan tertinggi = riwayat.get(0), terendah = riwayat.get(0);
-        int[] jumlah = new int[Kategori.values().length];
-
-        for (Pembacaan p : riwayat) {
-            total += p.suhu;
-            if (p.suhu > tertinggi.suhu) tertinggi = p;
-            if (p.suhu < terendah.suhu)  terendah  = p;
-            jumlah[p.kategori.ordinal()]++;
-        }
-        int n = riwayat.size();
-        double rata = total / n;
-
-        System.out.println("============== LAPORAN STATISTIK ==============");
-        System.out.printf("Jumlah data      : %d%n", n);
-        System.out.printf("Suhu rata-rata   : %.2f C%n", rata);
-        System.out.printf("Suhu tertinggi   : %.1f C (%s)%n", tertinggi.suhu, tertinggi.perangkat);
-        System.out.printf("Suhu terendah    : %.1f C (%s)%n", terendah.suhu, terendah.perangkat);
-
-        System.out.println("\nJumlah data per kategori:");
-        int dominan = 0;
-        for (Kategori k : Kategori.values()) {
-            int jml = jumlah[k.ordinal()];
-            double persen = 100.0 * jml / n;
-            System.out.printf("  %-8s: %2d data (%5.1f%%) %s%n",
-                    k.label, jml, persen, "#".repeat((int) (persen / 5)));
-            if (jml > jumlah[dominan]) dominan = k.ordinal();
-        }
-
-        Kategori status = Kategori.dari(rata);
-        System.out.println("\nKategori dominan : " + Kategori.values()[dominan].label);
-        System.out.println("Status keseluruhan (berdasarkan rata-rata): " + status.label);
-        System.out.println("Saran            : " + status.saran);
-
-        if (jumlah[Kategori.KRITIS.ordinal()] > 0) {
-            System.out.printf("%n!! PERINGATAN: terdapat %d data berstatus KRITIS !!%n",
-                    jumlah[Kategori.KRITIS.ordinal()]);
-        }
-        System.out.println("===============================================");
-    }
-
-    // ===================== HAPUS DATA =====================
-    static void hapusData() {
-        int jumlah = riwayat.size();
-        riwayat.clear();
-        System.out.println(jumlah + " data berhasil dihapus.");
-    }
-}
